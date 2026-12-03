@@ -249,20 +249,9 @@ body.light .seg button.active{background:rgba(224,30,55,.1)}
 body.light .modal-box{border-color:rgba(224,30,55,.2);box-shadow:0 20px 60px rgba(26,20,34,.18)}
 body.light .toast{border-color:rgba(224,30,55,.35)}
 body.light .moon{opacity:.22}
-/* 1 · Névoa: a cor de texto da Umbra virando céu, com um brilho vermelho no alto */
-body.light.pal-nevoa{--bg:#f4f0f7}
-body.light.pal-nevoa .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,42,61,.20),transparent 62%),linear-gradient(180deg,#d9cfe3 0%,#ece6f3 45%,#f8f6fa 100%)}
-body.light.pal-nevoa #lock{background:rgba(236,230,243,.84)}
-body.light.pal-nevoa .modal{background:rgba(220,210,230,.6)}
-/* 2 · Céu Umbra: o céu azul de hoje, com sol e acentos vermelhos */
-body.light.pal-ceu{--bg:#f3f6fc;--mote2:255,120,130}
-body.light.pal-ceu .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,80,95,.30),transparent 62%),linear-gradient(180deg,#b6cdef 0%,#d9e6f8 42%,#f6f8fd 100%)}
-/* 3 · Crepúsculo: céu rosado de fim de tarde, o momento antes da sombra */
-body.light.pal-crepusculo{--bg:#fdf5f0;--text:#24141a;--line:rgba(80,20,30,.12);--mote2:255,150,110}
-body.light.pal-crepusculo .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,110,80,.35),transparent 62%),linear-gradient(180deg,#f3bcc0 0%,#f9dccf 45%,#fdf5f0 100%)}
-body.light.pal-crepusculo #lock{background:rgba(250,225,215,.82)}
-body.light.pal-crepusculo .modal{background:rgba(245,205,200,.55)}
-body.light.pal-crepusculo .clouds svg{filter:drop-shadow(0 10px 14px rgba(200,90,90,.16))}
+/* Céu Umbra: o céu azul com nuvens, com sol e acentos no Vermelho Umbra */
+body.light{--bg:#f3f6fc;--mote2:255,120,130}
+body.light .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,80,95,.30),transparent 62%),linear-gradient(180deg,#b6cdef 0%,#d9e6f8 42%,#f6f8fd 100%)}
 </style>
 </head>
 <body>
@@ -760,18 +749,27 @@ $('#csvBtn').onclick = async () => {
 let tt; function toast(m,ms=2600){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),ms); }
 
 /* ================= FIGURAS ORIGINAIS ================= */
+let EYE_SHAPE = 'vigia';
+function eyePath(cx,cy,rx,ry,left){
+  if(EYE_SHAPE==='amendoa'){ // amêndoa com cantos em ponta
+    return `M${cx-rx} ${cy} C${cx-rx*.5} ${cy-ry*1.38} ${cx+rx*.5} ${cy-ry*1.38} ${cx+rx} ${cy} C${cx+rx*.5} ${cy+ry*1.3} ${cx-rx*.5} ${cy+ry*1.3} ${cx-rx} ${cy} Z`;
+  }
+  // vigia: canto de fora levantado, pálpebra de cima mais reta: olhar de quem observa
+  const o = left ? -1 : 1, ox = cx+o*rx, ix = cx-o*rx;
+  const oy = cy-ry*.42, iy = cy+ry*.22;
+  return `M${ix} ${iy} C${cx-o*rx*.45} ${cy-ry*1.05} ${cx+o*rx*.35} ${cy-ry*1.3} ${ox} ${oy} C${cx+o*rx*.55} ${cy+ry*.95} ${cx-o*rx*.4} ${cy+ry*1.35} ${ix} ${iy} Z`;
+}
 function eye(id,cx,cy,rx,ry){
-  // olho-eclipse: a borda vermelha é o anel da Umbra coberto pela sombra; a íris é o ponto vermelho
-  const dx = rx*.05, dy = -ry*.13, irx = rx*.95, iry = ry*.9, dot = ry*.52;
+  const ir = ry*0.95, left = /1$/.test(id), d = eyePath(cx,cy,rx,ry,left);
   return `<g class="eye" data-cx="${cx}" data-cy="${cy}" data-rx="${rx}" data-ry="${ry}">
-    <clipPath id="${id}"><ellipse cx="${cx+dx}" cy="${cy+dy}" rx="${irx}" ry="${iry}"/></clipPath>
+    <clipPath id="${id}"><path d="${d}"/></clipPath>
     <g class="lid">
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ff2a3d"/>
-      <ellipse cx="${cx+dx}" cy="${cy+dy}" rx="${irx}" ry="${iry}" fill="url(#umbraIn)"/>
+      <path d="${d}" fill="#fff4f2" stroke="#ff2a3d" stroke-width="${(ry*.13).toFixed(2)}" stroke-linejoin="round"/>
       <g clip-path="url(#${id})"><g class="iris">
-        <circle cx="${cx}" cy="${cy}" r="${dot*1.9}" fill="#ff2a3d" opacity=".10"/>
-        <circle cx="${cx}" cy="${cy}" r="${dot}" fill="url(#umbraDot)"/>
-        <circle cx="${cx-dot*.35}" cy="${cy-dot*.38}" r="${dot*.2}" fill="#fff" opacity=".55"/>
+        <circle cx="${cx}" cy="${cy}" r="${ir}" fill="url(#irisG)"/>
+        <circle cx="${cx}" cy="${cy}" r="${ir*.62}" fill="none" stroke="#3d0007" stroke-width="${ir*.13}"/>
+        <circle cx="${cx}" cy="${cy}" r="${ir*.27}" fill="#14000a"/>
+        <circle cx="${cx-ir*.32}" cy="${cy-ir*.36}" r="${ir*.13}" fill="#fff" opacity=".9"/>
       </g></g>
     </g></g>`;
 }
@@ -859,7 +857,6 @@ sizeRain(); addEventListener('resize',sizeRain);
 
 /* ================= TEMA ================= */
 const THEME_KEY = 'ecossistemaDark.theme';
-const PAL_KEY='cerebi.paletaClara'; document.body.classList.add('pal-'+(localStorage.getItem(PAL_KEY)||'nevoa'));
 function applyTheme(light){
   document.body.classList.toggle('light', light);
   const label = light ? '🌙 Modo dark' : '☀ Modo claro';
