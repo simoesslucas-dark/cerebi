@@ -749,10 +749,11 @@ $('#csvBtn').onclick = async () => {
 let tt; function toast(m,ms=2600){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),ms); }
 
 /* ================= FIGURAS ORIGINAIS ================= */
-let EYE_SHAPE = 'vigia';
+let EYE_SHAPE = 'amendoa';
 function eyePath(cx,cy,rx,ry,left){
   if(EYE_SHAPE==='amendoa'){ // amêndoa com cantos em ponta
-    return `M${cx-rx} ${cy} C${cx-rx*.5} ${cy-ry*1.38} ${cx+rx*.5} ${cy-ry*1.38} ${cx+rx} ${cy} C${cx+rx*.5} ${cy+ry*1.3} ${cx-rx*.5} ${cy+ry*1.3} ${cx-rx} ${cy} Z`;
+    const w = rx*1.01; // pontas finas, sem encostar um olho no outro
+    return `M${cx-w} ${cy} C${cx-rx*.18} ${cy-ry*1.42} ${cx+rx*.18} ${cy-ry*1.42} ${cx+w} ${cy} C${cx+rx*.18} ${cy+ry*1.34} ${cx-rx*.18} ${cy+ry*1.34} ${cx-w} ${cy} Z`;
   }
   // vigia: canto de fora levantado, pálpebra de cima mais reta: olhar de quem observa
   const o = left ? -1 : 1, ox = cx+o*rx, ix = cx-o*rx;
