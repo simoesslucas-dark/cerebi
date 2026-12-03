@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Cerebi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Inter+Tight:wght@600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#07060b; --bg2:#0e0b16; --panel:rgba(22,17,32,.72); --line:rgba(255,255,255,.07);
@@ -218,11 +218,26 @@ body.light .toast{background:#fff;border-color:rgba(123,79,209,.4)}
 .avatar{background:linear-gradient(135deg,hsl(var(--h) 45% 22%),hsl(calc(var(--h) + 40) 55% 10%));color:hsl(var(--h) 80% 75%)}
 body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(calc(var(--h) + 40) 70% 84%));color:hsl(var(--h) 55% 36%)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
+
+/* ================= UMBRA · elos com a marca, mantendo a cara do Cerebi ================= */
+.umbra-sign{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lock-box .umbra-sign{justify-content:center;margin:14px 0 -8px}
+.umbra-by{display:inline-flex;align-items:center;gap:6px;font-family:'Inter Tight',system-ui,sans-serif;font-weight:600;font-size:13px;color:var(--text);letter-spacing:-.01em;text-transform:none}
+.umbra-by b{color:#ff2a3d}
+.umbra-mark{width:18px;height:18px;flex:none}
+body.light .umbra-mark circle:nth-child(2){fill:#241d38}
+/* sem roxo no modo escuro: só Breu, Vermelho Umbra, Névoa e Fumaça */
+:root{--muted:#9a90aa}
+.sky{background:radial-gradient(1100px 560px at 82% -8%,rgba(255,42,61,.12),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(255,42,61,.08),transparent 60%),linear-gradient(180deg,#0a0810 0%,#07060b 60%,#050408 100%)}
+.title h1{text-shadow:0 0 18px rgba(255,42,61,.35),3px 3px 0 rgba(255,42,61,.16)}
+.moon{background:none;box-shadow:none;opacity:.7;filter:drop-shadow(0 0 30px rgba(255,42,61,.45)) drop-shadow(0 0 90px rgba(255,42,61,.18))}
+.moon svg{width:100%;height:100%;display:block}
+body.light .moon{filter:none;opacity:.2}
 </style>
 </head>
 <body>
 <div class="sky"></div>
-<div class="moon"></div>
+<div class="moon"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/></svg></div>
 <canvas id="rain"></canvas>
 <div class="grain"></div>
 <div class="scan"></div>
@@ -251,8 +266,9 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
   <button class="btn theme-fab" id="themeLock" type="button">☀ Modo claro</button>
   <div class="lock-box" id="lockBox">
     <div class="lock-art" id="lockArt"></div>
-    <h1 class="brand">Cere<span>bi</span></h1>
+    <h1 class="brand">Cere<span>bi.</span></h1>
     <p style="font-family:var(--pixel);font-size:20px;color:var(--amber);margin:4px 0 -6px;letter-spacing:.08em">o cérebro do ecossistema</p>
+    <p class="umbra-sign"><span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></p>
     <p id="lockMsg">Carregando…</p>
     <form id="lockForm" autocomplete="off">
       <input type="password" id="pw1" placeholder="Senha mestra" autocomplete="current-password" required>
@@ -267,9 +283,9 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
 <div class="wrap" id="app" style="display:none">
   <header class="top">
     <div class="title">
-      <h1>Cere<span>bi</span></h1>
+      <h1>Cere<span>bi.</span></h1>
       <div class="sub"><span class="dark-only">&gt; os canais observam em silêncio</span><span class="light-only">&gt; os canais observam em silêncio</span><span class="blink">_</span></div>
-      <div class="kicker">o cérebro do ecossistema dark · etapa 1 do funil: organização</div>
+      <div class="kicker umbra-sign"><span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span><span>· o cérebro do ecossistema dark · etapa 1 do funil: organização</span></div>
       <div class="toolbar-top">
         <button class="btn primary" id="addBtn">＋ Novo canal</button>
         <button class="btn" id="musicBtn">🎧 Lofi: off</button>
@@ -315,7 +331,7 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
   </section>
 
   <main id="groups"></main>
-  <footer>cerebi · ecossistema dark · cofre criptografado (AES-256) · salvo só neste navegador · faça backup</footer>
+  <footer>cerebi · da umbra<b style="color:var(--red)">.</b> · cofre criptografado (AES-256) · salvo só neste navegador · faça backup</footer>
 </div>
 
 <!-- ============ MODAL ============ -->
