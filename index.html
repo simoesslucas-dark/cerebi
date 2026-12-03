@@ -154,6 +154,12 @@ select option{background:#140f1d}
 .avatar{position:relative;overflow:hidden}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .synced{font-size:11px;color:var(--muted);margin-bottom:10px}
+.split{margin:-4px 0 12px;font-size:11px;color:var(--muted)}
+.split .bar{display:flex;height:5px;border-radius:4px;overflow:hidden;background:rgba(127,127,127,.15);margin-bottom:5px}
+.split .bar i{display:block;height:100%}
+.split .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.split b{color:var(--text);font-weight:500}
+.split .sw{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:1px}
 .synced b{color:var(--text);font-weight:500}
 .env-ok{color:#4cd97b}.env-bad{color:var(--amber)}
 .next{font-size:11.5px;color:var(--amber);margin-bottom:10px}
@@ -293,6 +299,12 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
       <button data-g="tier">Desempenho</button>
       <button data-g="status">Status</button>
     </div>
+    <span class="seg-label">Formato</span>
+    <div class="seg" id="fmtSeg" title="Filtrar views e receita por formato">
+      <button data-f="tudo" class="active">Tudo</button>
+      <button data-f="longos">▶ Longos</button>
+      <button data-f="shorts">⚡ Shorts</button>
+    </div>
     <select id="sortBy" title="Ordenar">
       <option value="views">↓ Views 28d</option>
       <option value="receita">↓ Receita est.</option>
@@ -400,6 +412,13 @@ const linguaLabel = k => (LINGUAS.find(l=>l[0]===k)||LINGUAS.at(-1))[1];
 const statusOf = k => STATUS.find(s=>s[0]===k)||STATUS[0];
 const tierOf = v => TIERS.find(t => (+v||0) >= t[1]);
 const receita = c => (+c.views||0) * (+c.rpm||0) / 1000;
+/* formato: 'tudo' | 'longos' | 'shorts' — dados por formato vêm do YouTube em c.fmt */
+const FMT_KEY = 'cerebi.formato';
+let formato = localStorage.getItem(FMT_KEY) || 'tudo';
+const FMT_LBL = {tudo:'', longos:' longos', shorts:' shorts'};
+const viewsOf = c => formato==='tudo' ? c.views : (c.fmt?.[formato]?.v ?? null);
+const recOf = c => { if(formato==='tudo') return receita(c); const f=c.fmt?.[formato]; return f && f.r!=null ? f.r : null; };
+const rpmOf = c => { if(formato==='tudo') return +c.rpm||0; const v=viewsOf(c), r=recOf(c); return (r!=null && v) ? r/v*1000 : null; };
 const fmt = n => { n=+n||0; return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n)); };
 const money = n => 'US$ '+(+n||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -497,7 +516,8 @@ function filtered(){
   ).sort((a,b)=>{
     if(sort==='nome') return a.nome.localeCompare(b.nome);
     if(sort==='proximo') return (a.proximo||'9999').localeCompare(b.proximo||'9999');
-    if(sort==='receita') return receita(b)-receita(a);
+    if(sort==='receita') return (recOf(b)||0)-(recOf(a)||0);
+    if(sort==='views') return (+viewsOf(b)||0)-(+viewsOf(a)||0);
     return (+b[sort]||0)-(+a[sort]||0);
   });
 }
@@ -512,38 +532,39 @@ function buildFilterOptions(){
 function render(){
   const all = state.channels;
   const tot = k => all.reduce((a,c)=>a+(+c[k]||0),0);
-  const rec = all.reduce((a,c)=>a+receita(c),0);
+  const rec = all.reduce((a,c)=>a+(recOf(c)||0),0), vws = all.reduce((a,c)=>a+(+viewsOf(c)||0),0);
+  const semFmt = formato!=='tudo' && all.some(c=>!c.fmt) ? 'sincronize para separar' : '';
   const nNichos = new Set(all.map(c=>c.nicho)).size, nLing = new Set(all.map(c=>c.lingua)).size;
   $('#stats').innerHTML = [
     ['Canais', all.length, `${nNichos} nichos · ${nLing} línguas`],
     ['Ativos', all.filter(c=>['ativo','monetizado','aquecendo'].includes(c.status)).length, ''],
     ['Monetizados', all.filter(c=>c.status==='monetizado').length, ''],
     ['Inscritos', fmt(tot('inscritos')), ''],
-    ['Views 28d', fmt(tot('views')), ''],
-    ['Receita est. 28d', '<small>$</small>'+fmt(rec), ''],
+    ['Views'+FMT_LBL[formato]+' 28d', fmt(vws), semFmt],
+    ['Receita'+FMT_LBL[formato]+' 28d', '<small>$</small>'+fmt(rec), semFmt],
   ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="k" style="margin-top:2px;letter-spacing:.04em;text-transform:none">${s}</div>`:''}</div>`).join('');
 
   const list = filtered();
   if(!all.length){ $('#groups').innerHTML = `<div class="empty"><div class="brand">O trono está vazio</div>Clique em <b>＋ Novo canal</b> para criar o primeiro.</div>`; return; }
   if(!list.length){ $('#groups').innerHTML = `<div class="empty"><div class="brand">Nada encontrado</div>Ajuste os filtros.</div>`; return; }
 
-  const keyOf = c => groupBy==='nicho'? (c.nicho||'Sem nicho') : groupBy==='lingua'? c.lingua : groupBy==='tier'? tierOf(c.views)[0] : c.status;
+  const keyOf = c => groupBy==='nicho'? (c.nicho||'Sem nicho') : groupBy==='lingua'? c.lingua : groupBy==='tier'? tierOf(viewsOf(c))[0] : c.status;
   const labelOf = k => groupBy==='lingua'? linguaLabel(k) : groupBy==='tier'? `Tier ${k} · ${TIERS.find(t=>t[0]===k)[3]}` : groupBy==='status'? statusOf(k)[1] : k;
   const order = groupBy==='tier'? TIERS.map(t=>t[0]) : groupBy==='status'? STATUS.map(s=>s[0]) : null;
   const groups = new Map();
   list.forEach(c=>{ const k=keyOf(c); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(c); });
   let keys = [...groups.keys()];
-  keys = order ? order.filter(k=>groups.has(k)) : keys.sort((a,b)=>groups.get(b).reduce((s,c)=>s+(+c.views||0),0)-groups.get(a).reduce((s,c)=>s+(+c.views||0),0));
+  keys = order ? order.filter(k=>groups.has(k)) : keys.sort((a,b)=>groups.get(b).reduce((s,c)=>s+(+viewsOf(c)||0),0)-groups.get(a).reduce((s,c)=>s+(+viewsOf(c)||0),0));
 
   $('#groups').innerHTML = keys.map(k=>{
-    const cs = groups.get(k), v = cs.reduce((a,c)=>a+(+c.views||0),0), r = cs.reduce((a,c)=>a+receita(c),0);
+    const cs = groups.get(k), v = cs.reduce((a,c)=>a+(+viewsOf(c)||0),0), r = cs.reduce((a,c)=>a+(recOf(c)||0),0);
     return `<section class="group"><div class="group-h"><h2>${esc(labelOf(k))}</h2><span class="count">[${cs.length}]</span>
-      <span class="line"></span><span class="meta">${fmt(v)} views · ${money(r)}/28d</span></div>
+      <span class="line"></span><span class="meta">${fmt(v)} views${FMT_LBL[formato]} · ${money(r)}/28d</span></div>
       <div class="grid">${cs.map(card).join('')}</div></section>`;
   }).join('');
 }
 function card(c){
-  const t = tierOf(c.views), s = statusOf(c.status), h = hue(c.nicho||c.nome);
+  const t = tierOf(viewsOf(c)), s = statusOf(c.status), h = hue(c.nicho||c.nome);
   const today = new Date().toISOString().slice(0,10);
   const late = c.proximo && c.proximo < today;
   const nextTxt = c.proximo ? (late? `⚠ vídeo atrasado (${fmtDate(c.proximo)})` : c.proximo===today? '● vídeo sai HOJE' : `▸ próximo vídeo: ${fmtDate(c.proximo)}`) : '';
@@ -560,10 +581,11 @@ function card(c){
     </div>
     <div class="metrics">
       <div class="metric"><div class="k">Inscritos</div><div class="v">${fmt(c.inscritos)}</div></div>
-      <div class="metric"><div class="k">Views 28d</div><div class="v">${fmt(c.views)}</div></div>
-      <div class="metric"><div class="k">RPM</div><div class="v">$${(+c.rpm||0).toFixed(1)}</div></div>
-      <div class="metric"><div class="k">Receita</div><div class="v">$${fmt(receita(c))}</div></div>
+      <div class="metric"><div class="k">${formato==="tudo"?"Views 28d":formato==="longos"?"Longos":"Shorts"}</div><div class="v">${viewsOf(c)==null?'—':fmt(viewsOf(c))}</div></div>
+      <div class="metric"><div class="k">RPM</div><div class="v">${rpmOf(c)==null?'—':'$'+rpmOf(c).toFixed(1)}</div></div>
+      <div class="metric"><div class="k">Receita</div><div class="v">${recOf(c)==null?'—':'$'+fmt(recOf(c))}</div></div>
     </div>
+    ${splitBar(c)}
     ${nextTxt?`<div class="next ${late?'late':''}">${nextTxt}${c.freq?` · ${c.freq}/sem`:''}</div>`:''}
     ${c.sync?`<div class="synced">▶ YouTube · atualizado <b>${ago(c.sync)}</b>${c.ultimoVideo?` · último vídeo ${fmtDate(c.ultimoVideo)}`:''}${c.freqReal!=null?` · ritmo real ${c.freqReal}/sem`:''}</div>`:''}
     ${c.perfil?`<div class="notes">🧭 ${esc(c.perfil)}</div>`:''}
@@ -579,6 +601,15 @@ function card(c){
       <button class="btn sm ghost" data-edit>✎ Editar</button>
     </div>
   </article>`;
+}
+function splitBar(c){
+  const f = c.fmt; if(!f) return '';
+  const L=f.longos||{}, S=f.shorts||{}, lv=+L.v||0, sv=+S.v||0, tot=lv+sv; if(!tot) return '';
+  const pl = Math.round(lv/tot*100), rpm = x => (x.r!=null && x.v) ? ` · RPM $${(x.r/x.v*1000).toFixed(1)}` : '';
+  return `<div class="split" title="Views dos últimos 28 dias por formato">
+    <div class="bar"><i style="width:${pl}%;background:#ff2a3d"></i><i style="width:${100-pl}%;background:#e8b36a"></i></div>
+    <div class="row"><span><span class="sw" style="background:#ff2a3d"></span>Longos <b>${fmt(lv)}</b> (${pl}%)${rpm(L)}</span>
+    <span><span class="sw" style="background:#e8b36a"></span>Shorts <b>${fmt(sv)}</b> (${100-pl}%)${rpm(S)}</span></div></div>`;
 }
 const safeUrl = u => /^https?:\/\//i.test(u) ? u : 'https://'+u.replace(/^[a-z]+:/i,'');
 const fmtDate = d => d.split('-').reverse().slice(0,2).join('/');
@@ -601,6 +632,9 @@ async function copy(t){
   catch{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
 }
 ['#q','#fNicho','#fLingua','#fStatus','#sortBy'].forEach(s=>$(s).addEventListener('input',render));
+$$('#fmtSeg button').forEach(x=>x.classList.toggle('active',x.dataset.f===formato));
+$('#fmtSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+  $$('#fmtSeg button').forEach(x=>x.classList.toggle('active',x===b)); formato=b.dataset.f; localStorage.setItem(FMT_KEY,formato); render(); });
 $('#groupSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
   $$('#groupSeg button').forEach(x=>x.classList.toggle('active',x===b)); groupBy=b.dataset.g; render(); });
 
@@ -862,6 +896,15 @@ async function ytFetch(auth){
   let views = null, rev = null;
   if(auth.monetary){ try{ const r = await gapi(base+'views,estimatedRevenue', tok); [views, rev] = r.rows?.[0] || [0, 0]; }catch{} }
   if(views === null){ try{ const r = await gapi(base+'views', tok); views = r.rows?.[0]?.[0] || 0; }catch{} }
+  // views (e receita, se der) separadas por formato: SHORTS x VIDEO_ON_DEMAND (longos)
+  let fmtd = null;
+  const porFmt = async m => { const r = await gapi(base+m+'&dimensions=creatorContentType', tok);
+    const o = {longos:{v:0,r:null}, shorts:{v:0,r:null}};
+    (r.rows||[]).forEach(([t,v,rv])=>{ const k = t==='SHORTS'?'shorts': t==='VIDEO_ON_DEMAND'?'longos':null; if(!k) return;
+      o[k].v += +v||0; if(rv!=null) o[k].r = (o[k].r||0) + (+rv||0); });
+    return o; };
+  if(auth.monetary){ try{ fmtd = await porFmt('views,estimatedRevenue'); }catch{} }
+  if(!fmtd){ try{ fmtd = await porFmt('views'); }catch{} }
   let ult = '', freqReal = null;
   const up = ch.contentDetails?.relatedPlaylists?.uploads;
   if(up){ try{
@@ -877,13 +920,14 @@ async function ytFetch(auth){
     inscritos: st.hiddenSubscriberCount ? null : +st.subscriberCount||0, totalVideos: +st.videoCount||0,
     views: views===null ? null : Math.round(views), receita28: rev===null ? null : +rev,
     rpm: (rev!==null && views) ? Math.round(rev/views*1000*100)/100 : null,
-    ultimoVideo: ult, freqReal, lang: (sn.defaultLanguage||'').slice(0,2).toLowerCase() };
+    ultimoVideo: ult, freqReal, fmt: fmtd, lang: (sn.defaultLanguage||'').slice(0,2).toLowerCase() };
 }
 function applyYt(c, d, novo){
   Object.assign(c, { ytId:d.ytId, nome:d.nome||c.nome, handle:d.handle||c.handle, link:d.link, avatar:d.avatar,
     ultimoVideo:d.ultimoVideo, totalVideos:d.totalVideos, freqReal:d.freqReal, sync:Date.now() });
   if(d.inscritos !== null) c.inscritos = d.inscritos;
   if(d.views !== null) c.views = d.views;
+  if(d.fmt) c.fmt = d.fmt;
   if(d.rpm !== null) c.rpm = d.rpm;
   if(d.receita28 > 0) c.status = 'monetizado'; else if(c.status === 'ideia') c.status = 'ativo';
   if(novo && LINGUAS.some(l=>l[0]===d.lang)) c.lingua = d.lang;
