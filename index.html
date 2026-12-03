@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="Cerebi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07060b; --bg2:#0e0b16; --panel:rgba(22,17,32,.72); --line:rgba(255,255,255,.07);
-  --text:#ece6f3; --muted:#8d849c; --red:#ff2a3d; --red2:#a3101f; --amber:#e8b36a;
+  --bg:#07060b; --bg2:#0e0b16; --panel:rgba(22,17,31,.82); --line:rgba(255,255,255,.07);
+  --text:#ece6f3; --muted:#9a90aa; --red:#ff2a3d; --red2:#a3101f; --amber:#e8b36a;
   --violet:#7a5cc2; --teal:#5fb3a8; --radius:16px;
-  --pixel:'VT323',ui-monospace,monospace; --sans:'Space Grotesk',system-ui,sans-serif;
+  --pixel:'Inter Tight',system-ui,sans-serif; --sans:'Space Grotesk',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
@@ -29,7 +29,7 @@ a{color:inherit}
 
 /* ---------- atmosfera lofi ---------- */
 .sky{position:fixed;inset:0;z-index:-3;background:
-  radial-gradient(1200px 600px at 80% -10%,rgba(122,92,194,.18),transparent 60%),
+  radial-gradient(1100px 560px at 86% -8%,rgba(255,42,61,.10),transparent 60%),
   radial-gradient(900px 500px at 10% 110%,rgba(255,42,61,.10),transparent 60%),
   linear-gradient(180deg,#0b0812 0%,#07060b 60%,#050408 100%)}
 .moon{position:fixed;right:9vw;top:7vh;width:230px;height:230px;border-radius:50%;z-index:-2;
@@ -218,11 +218,55 @@ body.light .toast{background:#fff;border-color:rgba(123,79,209,.4)}
 .avatar{background:linear-gradient(135deg,hsl(var(--h) 45% 22%),hsl(calc(var(--h) + 40) 55% 10%));color:hsl(var(--h) 80% 75%)}
 body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(calc(var(--h) + 40) 70% 84%));color:hsl(var(--h) 55% 36%)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
+
+/* ================= UMBRA · alinhamento à marca (03/12) ================= */
+.title h1,.lock-box h1{font-family:var(--pixel);font-weight:600;text-transform:none;letter-spacing:-.035em;line-height:.9;text-shadow:none}
+.title h1{font-size:clamp(60px,8.6vw,104px)}
+.title h1 span,.lock-box h1 span{color:var(--red)}
+.lock-box h1{font-size:52px}
+.title .sub{font-family:var(--sans);font-size:15px;color:var(--muted);letter-spacing:0;margin-top:12px}
+.title .kicker{margin-top:8px}
+.umbra-sign{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.umbra-by{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-weight:600;color:var(--text);letter-spacing:-.01em}
+.umbra-by b{color:var(--red)}
+.umbra-mark{width:18px;height:18px;flex:none}
+.stat .v,.metric .v,.card .tier,.group-h h2,.group-h .count,.avatar,.modal-box h2{font-weight:600;letter-spacing:-.02em}
+.stat .v{font-size:30px}.stat .v small{font-size:17px}
+.metric .v{font-size:17px}
+.card .tier{font-size:26px}.avatar{font-size:22px}
+.group-h h2{font-size:24px}.group-h .count{font-size:15px}
+.modal-box h2{font-size:26px}
+.form .sect{font-family:var(--pixel);font-weight:600;font-size:15px;letter-spacing:0;color:var(--red)}
+.brand{letter-spacing:-.02em;text-transform:none}
+footer{font-family:var(--sans);font-size:12px;letter-spacing:.02em}
+.stat::after{background:var(--red);opacity:.6;width:38%}
+.btn.primary{background:var(--red);border-color:var(--red);box-shadow:none}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.on{border-color:var(--red);color:var(--text)}
+.scan{display:none}
+.grain{opacity:.05}
+.moon{background:none;box-shadow:none;opacity:.5;filter:drop-shadow(0 0 40px rgba(255,42,61,.35));width:220px;height:220px}
+.moon svg{width:100%;height:100%;display:block}
+/* modo claro: o acento passa do roxo ao Vermelho Umbra */
+body.light{--red:#e01e37;--red2:#b0142a;--line:rgba(40,25,50,.12)}
+body.light .moon{filter:none;opacity:.18}
+body.light .lock-box h1,body.light .title h1{text-shadow:none}
+body.light .btn:hover{border-color:rgba(224,30,55,.45);background:rgba(224,30,55,.06)}
+body.light .btn.primary{background:var(--red);border-color:var(--red);box-shadow:0 6px 18px rgba(224,30,55,.25)}
+body.light input:focus,body.light select:focus,body.light textarea:focus{border-color:rgba(224,30,55,.55);box-shadow:0 0 0 3px rgba(224,30,55,.12)}
+body.light .metric{background:rgba(40,25,50,.05)}
+body.light .card:hover{border-color:rgba(224,30,55,.3);box-shadow:0 14px 36px rgba(40,25,50,.14)}
+body.light .stat::after{background:var(--red)}
+body.light .group-h .line{background:linear-gradient(90deg,rgba(224,30,55,.4),transparent)}
+body.light .seg button.active{background:rgba(224,30,55,.1)}
+body.light .modal-box{border-color:rgba(224,30,55,.2)}
+body.light .toast{border-color:rgba(224,30,55,.35)}
+body.light .umbra-mark circle:nth-child(2){fill:#241d38}
 </style>
 </head>
 <body>
 <div class="sky"></div>
-<div class="moon"></div>
+<div class="moon"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/></svg></div>
 <canvas id="rain"></canvas>
 <div class="grain"></div>
 <div class="scan"></div>
@@ -251,8 +295,8 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
   <button class="btn theme-fab" id="themeLock" type="button">☀ Modo claro</button>
   <div class="lock-box" id="lockBox">
     <div class="lock-art" id="lockArt"></div>
-    <h1 class="brand">Cere<span>bi</span></h1>
-    <p style="font-family:var(--pixel);font-size:20px;color:var(--amber);margin:4px 0 -6px;letter-spacing:.08em">o cérebro do ecossistema</p>
+    <h1 class="brand">Cerebi<span>.</span></h1>
+    <p class="umbra-sign" style="justify-content:center;margin:8px 0 -6px">o cérebro do ecossistema · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></p>
     <p id="lockMsg">Carregando…</p>
     <form id="lockForm" autocomplete="off">
       <input type="password" id="pw1" placeholder="Senha mestra" autocomplete="current-password" required>
@@ -267,9 +311,9 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
 <div class="wrap" id="app" style="display:none">
   <header class="top">
     <div class="title">
-      <h1>Cere<span>bi</span></h1>
+      <h1>Cerebi<span>.</span></h1>
       <div class="sub"><span class="dark-only">&gt; os canais observam em silêncio</span><span class="light-only">&gt; os canais observam em silêncio</span><span class="blink">_</span></div>
-      <div class="kicker">o cérebro do ecossistema dark · etapa 1 do funil: organização</div>
+      <div class="kicker umbra-sign"><span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span> · o cérebro do ecossistema dark · etapa 1: organização</div>
       <div class="toolbar-top">
         <button class="btn primary" id="addBtn">＋ Novo canal</button>
         <button class="btn" id="musicBtn">🎧 Lofi: off</button>
@@ -315,7 +359,7 @@ body.light .avatar{background:linear-gradient(135deg,hsl(var(--h) 85% 92%),hsl(c
   </section>
 
   <main id="groups"></main>
-  <footer>cerebi · ecossistema dark · cofre criptografado (AES-256) · salvo só neste navegador · faça backup</footer>
+  <footer>Cerebi · da Umbra<b style="color:var(--red)">.</b> · cofre criptografado (AES-256) · salvo só neste navegador · faça backup</footer>
 </div>
 
 <!-- ============ MODAL ============ -->
