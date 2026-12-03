@@ -250,6 +250,15 @@ body.light .moon{filter:none;opacity:.2}
       <stop offset="55%" stop-color="#e3102a"/>
       <stop offset="100%" stop-color="#7a0412"/>
     </radialGradient>
+    <radialGradient id="umbraIn" cx="62%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#1a1424"/>
+      <stop offset="100%" stop-color="#07060b"/>
+    </radialGradient>
+    <radialGradient id="umbraDot" cx="40%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ff7884"/>
+      <stop offset="45%" stop-color="#ff2a3d"/>
+      <stop offset="100%" stop-color="#b80f22"/>
+    </radialGradient>
     <symbol id="cloud" viewBox="0 0 200 90"><path d="M30 82 Q4 82 8 62 Q11 44 32 46 Q34 20 62 20 Q82 2 106 18 Q128 6 146 26 Q174 22 177 48 Q199 52 193 70 Q189 84 168 82 Z" fill="#fff"/><path d="M58 52 q10 -14 22 -4" fill="none" stroke="#e4ecf9" stroke-width="4" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -722,16 +731,17 @@ let tt; function toast(m,ms=2600){ const t=$('#toast'); t.textContent=m; t.class
 
 /* ================= FIGURAS ORIGINAIS ================= */
 function eye(id,cx,cy,rx,ry){
-  const ir = ry*0.95;
+  // olho-eclipse: a borda vermelha é o anel da Umbra coberto pela sombra; a íris é o ponto vermelho
+  const dx = rx*.05, dy = -ry*.13, irx = rx*.95, iry = ry*.9, dot = ry*.52;
   return `<g class="eye" data-cx="${cx}" data-cy="${cy}" data-rx="${rx}" data-ry="${ry}">
-    <clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>
+    <clipPath id="${id}"><ellipse cx="${cx+dx}" cy="${cy+dy}" rx="${irx}" ry="${iry}"/></clipPath>
     <g class="lid">
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff4f2" stroke="#ff2a3d" stroke-width="${(ry*.13).toFixed(2)}"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ff2a3d"/>
+      <ellipse cx="${cx+dx}" cy="${cy+dy}" rx="${irx}" ry="${iry}" fill="url(#umbraIn)"/>
       <g clip-path="url(#${id})"><g class="iris">
-        <circle cx="${cx}" cy="${cy}" r="${ir}" fill="url(#irisG)"/>
-        <circle cx="${cx}" cy="${cy}" r="${ir*.62}" fill="none" stroke="#3d0007" stroke-width="${ir*.13}"/>
-        <circle cx="${cx}" cy="${cy}" r="${ir*.27}" fill="#14000a"/>
-        <circle cx="${cx-ir*.32}" cy="${cy-ir*.36}" r="${ir*.13}" fill="#fff" opacity=".9"/>
+        <circle cx="${cx}" cy="${cy}" r="${dot*1.9}" fill="#ff2a3d" opacity=".10"/>
+        <circle cx="${cx}" cy="${cy}" r="${dot}" fill="url(#umbraDot)"/>
+        <circle cx="${cx-dot*.35}" cy="${cy-dot*.38}" r="${dot*.2}" fill="#fff" opacity=".55"/>
       </g></g>
     </g></g>`;
 }
