@@ -233,6 +233,36 @@ body.light .umbra-mark circle:nth-child(2){fill:#241d38}
 .moon{background:none;box-shadow:none;opacity:.7;filter:drop-shadow(0 0 30px rgba(255,42,61,.45)) drop-shadow(0 0 90px rgba(255,42,61,.18))}
 .moon svg{width:100%;height:100%;display:block}
 body.light .moon{filter:none;opacity:.2}
+
+/* ================= MODO CLARO · paletas Umbra (prévia) ================= */
+body.light{--red:#e01e37;--red2:#b0142a;--text:#1a1422;--muted:#6b6178;--line:rgba(26,20,34,.11);--mote1:255,255,255;--mote2:255,42,61}
+body.light .lock-box h1,body.light .title h1{text-shadow:3px 3px 0 rgba(224,30,55,.14),0 0 24px rgba(255,42,61,.18)}
+body.light .btn:hover{border-color:rgba(224,30,55,.45);background:rgba(224,30,55,.06)}
+body.light .btn.primary{background:linear-gradient(180deg,#ff3a4e,#c8162b);border-color:#ff5a6b;color:#fff;box-shadow:0 6px 18px rgba(224,30,55,.28)}
+body.light input:focus,body.light select:focus,body.light textarea:focus{border-color:rgba(224,30,55,.55);box-shadow:0 0 0 3px rgba(224,30,55,.12)}
+body.light .metric{background:rgba(26,20,34,.045)}
+body.light .card{box-shadow:0 2px 14px rgba(26,20,34,.06)}
+body.light .card:hover{border-color:rgba(224,30,55,.3);box-shadow:0 14px 36px rgba(26,20,34,.13)}
+body.light .stat::after{background:linear-gradient(90deg,#ff2a3d,transparent)}
+body.light .group-h .line{background:linear-gradient(90deg,rgba(224,30,55,.4),transparent)}
+body.light .seg button.active{background:rgba(224,30,55,.1)}
+body.light .modal-box{border-color:rgba(224,30,55,.2);box-shadow:0 20px 60px rgba(26,20,34,.18)}
+body.light .toast{border-color:rgba(224,30,55,.35)}
+body.light .moon{opacity:.22}
+/* 1 · Névoa: a cor de texto da Umbra virando céu, com um brilho vermelho no alto */
+body.light.pal-nevoa{--bg:#f4f0f7}
+body.light.pal-nevoa .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,42,61,.20),transparent 62%),linear-gradient(180deg,#d9cfe3 0%,#ece6f3 45%,#f8f6fa 100%)}
+body.light.pal-nevoa #lock{background:rgba(236,230,243,.84)}
+body.light.pal-nevoa .modal{background:rgba(220,210,230,.6)}
+/* 2 · Céu Umbra: o céu azul de hoje, com sol e acentos vermelhos */
+body.light.pal-ceu{--bg:#f3f6fc;--mote2:255,120,130}
+body.light.pal-ceu .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,80,95,.30),transparent 62%),linear-gradient(180deg,#b6cdef 0%,#d9e6f8 42%,#f6f8fd 100%)}
+/* 3 · Crepúsculo: céu rosado de fim de tarde, o momento antes da sombra */
+body.light.pal-crepusculo{--bg:#fdf5f0;--text:#24141a;--line:rgba(80,20,30,.12);--mote2:255,150,110}
+body.light.pal-crepusculo .sky{background:radial-gradient(900px 520px at 86% -6%,rgba(255,110,80,.35),transparent 62%),linear-gradient(180deg,#f3bcc0 0%,#f9dccf 45%,#fdf5f0 100%)}
+body.light.pal-crepusculo #lock{background:rgba(250,225,215,.82)}
+body.light.pal-crepusculo .modal{background:rgba(245,205,200,.55)}
+body.light.pal-crepusculo .clouds svg{filter:drop-shadow(0 10px 14px rgba(200,90,90,.16))}
 </style>
 </head>
 <body>
@@ -805,15 +835,16 @@ function tick(t){
 requestAnimationFrame(tick);
 
 /* ================= PARTÍCULAS: chuva (dark) · vapor e brilho (claro) ================= */
-const cv=$('#rain'), cx=cv.getContext('2d'); let drops=[];
+const cv=$('#rain'), cx=cv.getContext('2d'); let drops=[], motes=['255,255,255','255,209,102'], motesT=0;
 function sizeRain(){ cv.width=innerWidth; cv.height=innerHeight; drops=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,l:8+Math.random()*16,s:3+Math.random()*5,p:Math.random()*6.28})); }
 sizeRain(); addEventListener('resize',sizeRain);
 (function loop(t=0){
   cx.clearRect(0,0,cv.width,cv.height);
   if(document.body.classList.contains('light')){
+    if(t-motesT>1000){ motesT=t; const cs=getComputedStyle(document.body); motes=[cs.getPropertyValue('--mote1').trim()||'255,255,255', cs.getPropertyValue('--mote2').trim()||'255,209,102']; }
     for(const d of drops.slice(0,Math.round(drops.length*.45))){
       const a = .25+.25*Math.sin(t/900+d.p);
-      cx.fillStyle = d.l>18 ? `rgba(255,209,102,${a})` : `rgba(255,255,255,${a+.25})`;
+      cx.fillStyle = d.l>18 ? `rgba(${motes[1]},${a*.8})` : `rgba(${motes[0]},${a+.25})`;
       cx.beginPath(); cx.arc(d.x+Math.sin(t/1400+d.p)*14, d.y, d.l/6, 0, 6.29); cx.fill();
       if(!reduce){ d.y -= d.s*.12; if(d.y < -10){ d.y = cv.height+10; d.x = Math.random()*cv.width; } }
     }
@@ -828,6 +859,7 @@ sizeRain(); addEventListener('resize',sizeRain);
 
 /* ================= TEMA ================= */
 const THEME_KEY = 'ecossistemaDark.theme';
+const PAL_KEY='cerebi.paletaClara'; document.body.classList.add('pal-'+(localStorage.getItem(PAL_KEY)||'nevoa'));
 function applyTheme(light){
   document.body.classList.toggle('light', light);
   const label = light ? '🌙 Modo dark' : '☀ Modo claro';
