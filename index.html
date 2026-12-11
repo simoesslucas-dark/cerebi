@@ -298,6 +298,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
 </style>
 </head>
 <body>
+<script src="https://acesso.umbradark.com.br/umbra-acesso.js" data-ferramenta="cerebi"></script>
 <div class="sky"></div>
 <div class="moon"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/></svg></div>
 <canvas id="rain"></canvas>
@@ -387,7 +388,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
         <button class="btn" id="exportBtn" title="Copiar ou restaurar o cofre criptografado">⇅ Backup</button>
         <button class="btn" id="ytImportBtn" title="Entrar com a conta do canal e criar o card com os dados do YouTube">▶ Importar do YouTube</button>
         <button class="btn" id="ytSyncAll" title="Atualiza os canais já conectados nesta sessão">🔄 Sincronizar todos</button>
-        <button class="btn" id="ytCfgBtn" title="Configurar conexão com o YouTube">⚙ YouTube</button>
+        <button class="btn" id="ytCfgBtn" title="Ajustes: conexão com o YouTube e conta Umbra">⚙ Ajustes</button>
         <button class="btn" id="csvBtn" title="Copia uma planilha SEM e-mails e senhas">📄 Copiar CSV</button>
         <button class="btn ghost" id="lockNow">🔒 Trancar</button>
       </div>
@@ -472,13 +473,16 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
 </div>
 <div class="modal" id="ytModal">
   <div class="modal-box">
-    <h2>Conectar YouTube</h2>
+    <h2>Ajustes</h2>
+    <div class="form"><div class="sect">conectar youtube</div></div>
     <p class="notes" style="font-size:13px">Para puxar <b>inscritos, views 28d, receita e RPM</b> direto do YouTube, o Cerebi precisa do <b>Client ID</b> do seu projeto no Google Cloud. Ele não é senha: é um identificador público do seu app. O login de cada canal acontece numa janela do próprio Google, e o Cerebi só pede permissão de <b>leitura</b>.</p>
     <div class="form">
       <label class="c6">Client ID do Google<input id="gcid" placeholder="123456789-abc...apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
       <label class="c6">Endereço deste Cerebi (cole em "Origens JavaScript autorizadas" no Google Cloud)<input id="originOut" readonly></label>
     </div>
     <p class="notes" id="ytEnv" style="font-size:13px;margin-top:12px">Verificando…</p>
+    <div class="form" style="margin-top:18px"><div class="sect">conta umbra</div></div>
+    <p class="notes" style="font-size:13px;margin-top:8px">A assinatura Umbra é separada do login do Google dos canais. <button class="link-btn" id="umbraSair" type="button">Sair da conta Umbra</button></p>
     <div class="modal-actions"><button class="btn" id="ytClose">Fechar</button><button class="btn primary" id="ytSave">Salvar</button></div>
   </div>
 </div>
@@ -1091,7 +1095,7 @@ function loadGis(){
 }
 async function ytLogin(){
   const cid = getClientId();
-  if(!cid){ openYtModal(); throw new Error('Primeiro configure o Client ID do Google (⚙ YouTube).'); }
+  if(!cid){ openYtModal(); throw new Error('Primeiro configure o Client ID do Google (⚙ Ajustes).'); }
   try{ await loadGis(); }catch{ throw new Error('O login do Google não carregou. Confira a internet, desative bloqueadores para este site e abra o Cerebi pelo endereço oficial (não por um arquivo salvo no computador).'); }
   return new Promise((res,rej)=>{
     const tc = google.accounts.oauth2.initTokenClient({ client_id:cid, scope:YT_SCOPES, prompt:'select_account',
@@ -1217,6 +1221,7 @@ function openYtModal(){
     .catch(()=>{ env.className='notes env-bad'; env.textContent='⚠ O login do Google não carregou neste endereço. Abra o Cerebi pelo endereço oficial e desative bloqueadores de anúncio para este site.'; });
 }
 $('#ytCfgBtn').onclick = openYtModal;
+$('#umbraSair').onclick = () => { window.UmbraAcesso && window.UmbraAcesso.sair(); };
 $('#ytClose').onclick = () => $('#ytModal').classList.remove('open');
 $('#ytModal').addEventListener('mousedown', e=>{ if(e.target.id==='ytModal') $('#ytModal').classList.remove('open'); });
 $('#ytSave').onclick = () => {
