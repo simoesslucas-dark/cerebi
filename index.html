@@ -150,7 +150,8 @@ select option{background:#140f1d}
 .cred .val{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,monospace;font-size:12.5px}
 .icon-btn{background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;border-radius:7px;padding:3px 6px;font-size:13px}
 .icon-btn:hover{color:var(--text);border-color:var(--line);background:rgba(255,255,255,.04)}
-.card-foot{display:flex;gap:6px;margin-top:12px;align-items:center}
+.card-foot{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.card-foot [data-ytoff]{order:9;color:var(--muted)}
 .card-foot .spacer{flex:1}
 .avatar{position:relative;overflow:hidden}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -187,6 +188,13 @@ select option{background:#140f1d}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:#1a1324;border:1px solid rgba(255,42,61,.4);
   padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.legal{font-family:var(--sans,inherit);letter-spacing:0;font-size:12px;margin-top:8px}
+.legal a{color:var(--muted);text-underline-offset:3px}.legal a:hover{color:var(--text)}
+.calc{font-size:10.5px;color:var(--muted);margin:-4px 0 10px;font-style:italic}
+.stats-calc{font-size:11px;color:var(--muted);margin:-10px 0 18px;font-style:italic}
+.yt-exp{color:var(--amber)}
+.mig-row{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;display:grid;gap:6px;font-size:13px}
+.mig-row b{font-size:14px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;font-family:var(--pixel);letter-spacing:.1em;font-size:16px}
 
 @media (max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)} header.top{grid-template-columns:1fr} .hero-slot{order:-1;height:120px;justify-content:flex-end;margin-bottom:-30px}}
@@ -344,7 +352,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
     <div class="wl" id="welcome" hidden>
       <p class="wl-lead">Bem-vindo! O Cerebi junta seus canais num lugar só: números do YouTube, acessos e status, guardados com criptografia <b>só neste navegador</b>.</p>
       <ol class="wl-steps">
-        <li><span><b>Crie sua senha mestra.</b> Ela tranca o cofre com os e-mails e senhas dos canais.</span></li>
+        <li><span><b>Crie sua senha mestra.</b> Ela tranca o cofre com os e-mails de login e as anotações dos canais.</span></li>
         <li><span><b>Importe seus canais do YouTube.</b> Inscritos, views, receita e RPM entram sozinhos.</span></li>
         <li><span><b>Faça backup.</b> É o único jeito de levar o cofre para outro aparelho.</span></li>
       </ol>
@@ -368,9 +376,10 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
     <div class="forgot" id="forgotBox" hidden>
       <b>A senha mestra não pode ser recuperada</b>: ela nunca sai deste aparelho, e é ela que destranca a criptografia. Você tem dois caminhos:<br>
       1. Se tem um <b>backup</b> de quando sabia outra senha, restaure-o e entre com a senha daquele backup.<br>
-      2. Ou <b>apague o cofre</b> e comece do zero. Os canais podem ser importados do YouTube de novo, mas os e-mails e senhas salvos aqui se perdem.
+      2. Ou <b>apague o cofre</b> e comece do zero. Os canais podem ser importados do YouTube de novo, mas os e-mails e anotações salvos aqui se perdem.
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="forgotRestore" type="button">Restaurar backup</button><button class="btn sm ghost" id="wipeBtn" type="button" style="color:var(--red)">Apagar cofre e começar do zero</button></div>
     </div>
+    <p class="legal" style="text-align:center;margin-top:16px"><a href="https://umbradark.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="https://umbradark.com.br/termos.html" target="_blank" rel="noopener">Termos da Umbra</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a></p>
   </div>
 </div>
 
@@ -389,7 +398,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
         <button class="btn" id="ytImportBtn" title="Entrar com a conta do canal e criar o card com os dados do YouTube">▶ Importar do YouTube</button>
         <button class="btn" id="ytSyncAll" title="Atualiza os canais já conectados nesta sessão">🔄 Sincronizar todos</button>
         <button class="btn" id="ytCfgBtn" title="Ajustes: conexão com o YouTube e conta Umbra">⚙ Ajustes</button>
-        <button class="btn" id="csvBtn" title="Copia uma planilha SEM e-mails e senhas">📄 Copiar CSV</button>
+        <button class="btn" id="csvBtn" title="Copia uma planilha sem os e-mails">📄 Copiar CSV</button>
         <button class="btn ghost" id="lockNow">🔒 Trancar</button>
       </div>
     </div>
@@ -402,6 +411,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
     <button class="btn sm ghost" id="bkLater" type="button">Lembrar amanhã</button>
   </div>
   <section class="stats" id="stats"></section>
+  <p class="stats-calc">* Totais, RPM e receita: cálculo da Umbra, não fornecido pelo YouTube. Os números de cada canal vêm do YouTube; as somas e as contas são do Cerebi.</p>
 
   <section class="filters">
     <input type="search" id="q" placeholder="Buscar canal, nicho, e-mail, nota…">
@@ -431,7 +441,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
   </section>
 
   <main id="groups"></main>
-  <footer>cerebi · da umbra<b style="color:var(--red)">.</b> · cofre criptografado (AES-256) · salvo só neste navegador · faça backup com frequência</footer>
+  <footer>cerebi · da umbra<b style="color:var(--red)">.</b> · cofre criptografado (AES-256) · salvo só neste navegador · faça backup com frequência<div class="legal"><a href="https://umbradark.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="https://umbradark.com.br/termos.html" target="_blank" rel="noopener">Termos da Umbra</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a></div></footer>
 </div>
 
 <!-- ============ MODAL ============ -->
@@ -457,10 +467,6 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
 
       <div class="sect">acesso</div>
       <label class="c3">E-mail de login<input name="email" type="email" autocomplete="off"></label>
-      <label class="c3">Senha
-        <span class="pw-wrap"><input name="senha" type="password" autocomplete="new-password"><button type="button" class="btn sm" id="genPw" title="Gerar senha forte">🎲</button><button type="button" class="btn sm" id="showPw">👁</button></span>
-      </label>
-      <label class="c3">E-mail de recuperação / 2FA<input name="recup" placeholder="ex: 2FA no app autenticador"></label>
       <label class="c3">Perfil de navegador<input name="perfil" placeholder="ex: Chrome perfil 'Mistério EN'"></label>
       <label class="c6">Notas<textarea name="notas" rows="3" placeholder="Ideias, roteiro-padrão, voz usada, thumbnails…"></textarea></label>
     </form>
@@ -469,6 +475,14 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
       <button class="btn" id="cancelBtn">Cancelar</button>
       <button class="btn primary" id="saveBtn">Salvar</button>
     </div>
+  </div>
+</div>
+<div class="modal" id="pwMigModal">
+  <div class="modal-box">
+    <h2>O Cerebi não guarda mais senhas</h2>
+    <p class="notes" style="font-size:13px">O Cerebi deixou de guardar as <b>senhas</b> e os dados de <b>recuperação/2FA</b> dos canais. Antes de apagar, <b>copie cada senha para um gerenciador de senhas</b> (Bitwarden, 1Password, o do Google ou do seu navegador). E-mails de login, perfis e notas continuam no cofre.</p>
+    <div id="pwMigList"></div>
+    <div class="modal-actions"><button class="btn primary" id="pwMigOk" type="button">Já guardei: apagar as senhas do cofre</button></div>
   </div>
 </div>
 <div class="modal" id="ytModal">
@@ -481,6 +495,7 @@ body.light .bk-banner{background:rgba(232,179,106,.16)}
       <label class="c6">Endereço deste Cerebi (cole em "Origens JavaScript autorizadas" no Google Cloud)<input id="originOut" readonly></label>
     </div>
     <p class="notes" id="ytEnv" style="font-size:13px;margin-top:12px">Verificando…</p>
+    <p class="notes" style="font-size:13px;margin-top:8px">Os dados vindos do YouTube ficam só no seu cofre. Eles são atualizados quando você sincroniza e <b>apagados automaticamente depois de 30 dias</b> sem atualização. Para tirar o acesso de um canal, use "⏏ Desconectar YouTube" no card.</p>
     <div class="form" style="margin-top:18px"><div class="sect">conta umbra</div></div>
     <p class="notes" style="font-size:13px;margin-top:8px">A assinatura Umbra é separada do login do Google dos canais. <button class="link-btn" id="umbraSair" type="button">Sair da conta Umbra</button></p>
     <div class="modal-actions"><button class="btn" id="ytClose">Fechar</button><button class="btn primary" id="ytSave">Salvar</button></div>
@@ -635,13 +650,45 @@ $('#lockForm').addEventListener('submit', async e => {
     enterApp();
   } finally { $('#lockBtn').disabled = false; }
 });
-function enterApp(){ $('#lock').classList.add('hidden'); $('#app').style.display=''; bumpActivity(); buildFilterOptions(); render(); }
+async function enterApp(){
+  $('#lock').classList.add('hidden'); $('#app').style.display=''; bumpActivity();
+  let imported = false; try{ imported = !!localStorage.getItem(RESTORE_FLAG); localStorage.removeItem(RESTORE_FLAG); }catch{}
+  const comSenha = state.channels.filter(temSenha);
+  if(comSenha.length && imported){ await apagarSenhas(); toast('Backup importado sem as senhas e os dados de 2FA: o Cerebi não guarda mais senhas.', 6000); }
+  buildFilterOptions(); render();
+  if(comSenha.length && !imported) abrirMigracao();
+  await expirarYt();
+}
+/* ---- senhas fora do cofre (auditoria da API do YouTube) ---- */
+const RESTORE_FLAG = 'cerebi.backupImportado';
+const temSenha = c => ('senha' in c) || ('recup' in c);
+async function apagarSenhas(){ state.channels.forEach(c=>{ delete c.senha; delete c.recup; }); await persist(); }
+function abrirMigracao(){
+  const lista = state.channels.filter(c=>c.senha || c.recup);
+  if(!lista.length){ apagarSenhas(); return; }   // campos vazios: some sem incomodar
+  $('#pwMigList').innerHTML = lista.map(c=>`<div class="mig-row" data-id="${c.id}"><b>${esc(c.nome||'Sem nome')}</b>
+    ${c.email?`<div class="cred"><span class="lbl">Login</span><span class="val">${esc(c.email)}</span><button class="icon-btn" data-mc="email" title="Copiar e-mail">⧉</button></div>`:''}
+    ${c.senha?`<div class="cred"><span class="lbl">Senha</span><span class="val" data-pw>••••••••••</span><button class="icon-btn" data-mshow title="Mostrar">👁</button><button class="icon-btn" data-mc="senha" title="Copiar senha">⧉</button></div>`:''}
+    ${c.recup?`<div class="cred"><span class="lbl">2FA</span><span class="val">${esc(c.recup)}</span><button class="icon-btn" data-mc="recup" title="Copiar">⧉</button></div>`:''}</div>`).join('');
+  $('#pwMigModal').classList.add('open');
+}
+$('#pwMigList').addEventListener('click', async e => {
+  const b = e.target.closest('button'), row = e.target.closest('.mig-row'); if(!b||!row) return;
+  const c = state.channels.find(x=>x.id===row.dataset.id); if(!c) return;
+  if(b.dataset.mc){ await copy(c[b.dataset.mc]); toast('Copiado. Cole no seu gerenciador de senhas.'); }
+  else if('mshow' in b.dataset){ const el=row.querySelector('[data-pw]'); const on = el.dataset.shown!=='1'; el.textContent = on ? c.senha : '••••••••••'; el.dataset.shown = on?'1':'0'; }
+});
+$('#pwMigOk').onclick = async () => {
+  if(!armed($('#pwMigOk'), 'Clique de novo: apagar as senhas')) return;
+  await apagarSenhas(); $('#pwMigList').innerHTML=''; $('#pwMigModal').classList.remove('open'); render();
+  toast('Senhas e dados de 2FA apagados do cofre. Faça um backup novo: os antigos ainda têm as senhas.', 7000);
+};
 
 let lastAct = Date.now();
 const bumpActivity = () => lastAct = Date.now();
 ['mousemove','keydown','click','scroll','touchstart'].forEach(ev=>addEventListener(ev,bumpActivity,{passive:true}));
-setInterval(()=>{ if(KEY && Date.now()-lastAct > AUTOLOCK_MIN*60e3){ closeModal(); showLock(); toast('Trancado por inatividade'); } }, 15e3);
-$('#lockNow').onclick = () => { closeModal(); $('#bkModal').classList.remove('open'); $('#ytModal').classList.remove('open'); for(const k in ytTokens) delete ytTokens[k]; showLock(); };
+setInterval(()=>{ if(KEY && Date.now()-lastAct > AUTOLOCK_MIN*60e3){ closeModal(); $('#pwMigModal').classList.remove('open'); showLock(); toast('Trancado por inatividade'); } }, 15e3);
+$('#lockNow').onclick = () => { closeModal(); $('#pwMigModal').classList.remove('open'); $('#bkModal').classList.remove('open'); $('#ytModal').classList.remove('open'); for(const k in ytTokens) delete ytTokens[k]; showLock(); };
 
 /* ================= RENDER ================= */
 let groupBy = 'nicho';
@@ -677,9 +724,9 @@ function render(){
     ['Canais', all.length, `${nNichos} ${nNichos===1?"nicho":"nichos"} · ${nLing} ${nLing===1?"língua":"línguas"}`],
     ['Ativos', all.filter(c=>['ativo','monetizado','aquecendo'].includes(c.status)).length, ''],
     ['Monetizados', all.filter(c=>c.status==='monetizado').length, ''],
-    ['Inscritos', fmt(tot('inscritos')), ''],
-    ['Views'+FMT_LBL[formato]+' 28d', fmt(vws), semFmt],
-    ['Receita'+FMT_LBL[formato]+' 28d', '<small>$</small>'+fmt(rec), semFmt],
+    ['Inscritos (total)*', fmt(tot('inscritos')), ''],
+    ['Views'+FMT_LBL[formato]+' 28d (total)*', fmt(vws), semFmt],
+    ['Receita'+FMT_LBL[formato]+' 28d (total)*', '<small>$</small>'+fmt(rec), semFmt],
   ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="k" style="margin-top:2px;letter-spacing:.04em;text-transform:none">${s}</div>`:''}</div>`).join('');
 
   const list = filtered();
@@ -706,7 +753,7 @@ function render(){
   $('#groups').innerHTML = keys.map(k=>{
     const cs = groups.get(k), v = cs.reduce((a,c)=>a+(+viewsOf(c)||0),0), r = cs.reduce((a,c)=>a+(recOf(c)||0),0);
     return `<section class="group"><div class="group-h"><h2>${esc(labelOf(k))}</h2><span class="count">[${cs.length}]</span>
-      <span class="line"></span><span class="meta">${fmt(v)} views${FMT_LBL[formato]} · ${money(r)}/28d</span></div>
+      <span class="line"></span><span class="meta"><span title="Totais: cálculo da Umbra, não fornecido pelo YouTube">${fmt(v)} views${FMT_LBL[formato]} · ${money(r)}/28d*</span></span></div>
       <div class="grid">${cs.map(card).join('')}</div></section>`;
   }).join('');
 }
@@ -727,28 +774,32 @@ function card(c){
       <span class="tag status"><span class="dot" style="background:${s[2]};box-shadow:0 0 6px ${s[2]}"></span>${s[1]}</span>
     </div>
     <div class="metrics">
-      <div class="metric"><div class="k">Inscritos</div><div class="v">${fmt(c.inscritos)}</div></div>
-      <div class="metric"><div class="k">${formato==="tudo"?"Views 28d":formato==="longos"?"Longos":"Shorts"}</div><div class="v">${viewsOf(c)==null?'—':fmt(viewsOf(c))}</div></div>
-      <div class="metric"><div class="k">RPM</div><div class="v">${rpmOf(c)==null?'—':'$'+rpmOf(c).toFixed(1)}</div></div>
-      <div class="metric"><div class="k">Receita</div><div class="v">${recOf(c)==null?'—':'$'+fmt(recOf(c))}</div></div>
+      <div class="metric"><div class="k">Inscritos</div><div class="v">${c.inscritos===''||c.inscritos==null?'—':fmt(c.inscritos)}</div></div>
+      <div class="metric"><div class="k">${formato==="tudo"?"Views 28d":formato==="longos"?"Longos":"Shorts"}</div><div class="v">${viewsOf(c)==null||viewsOf(c)===''?'—':fmt(viewsOf(c))}</div></div>
+      <div class="metric" title="RPM: cálculo da Umbra, não fornecido pelo YouTube"><div class="k">RPM*</div><div class="v">${rpmOf(c)==null?'—':'$'+rpmOf(c).toFixed(1)}</div></div>
+      <div class="metric" title="Receita estimada: views × RPM, cálculo da Umbra, não fornecido pelo YouTube"><div class="k">Receita*</div><div class="v">${recOf(c)==null?'—':'$'+fmt(recOf(c))}</div></div>
     </div>
+    <div class="calc">* RPM e receita: cálculo da Umbra, não fornecido pelo YouTube</div>
     ${splitBar(c)}
     ${monetNote(c)}
     ${nextTxt?`<div class="next ${late?'late':''}">${nextTxt}${c.freq?` · ${c.freq}/sem`:''}</div>`:''}
-    ${c.sync?`<div class="synced">▶ YouTube · atualizado <b>${ago(c.sync)}</b>${c.ultimoVideo?` · último vídeo ${fmtDate(c.ultimoVideo)}`:''}${c.freqReal!=null?` · ritmo real ${c.freqReal}/sem`:''}</div>`:''}
+    ${c.sync?`<div class="synced">▶ YouTube · atualizado <b>${ago(c.sync)}</b>${expTxt(c)}${c.ultimoVideo?` · último vídeo ${fmtDate(c.ultimoVideo)}`:''}${c.freqReal!=null?` · ritmo real ${c.freqReal}/sem`:''}</div>`:''}
     ${c.perfil?`<div class="notes">🧭 ${esc(c.perfil)}</div>`:''}
     <div class="creds">
       <div class="cred"><span class="lbl">Login</span><span class="val">${esc(c.email||'—')}</span>${c.email?`<button class="icon-btn" data-copy="email" title="Copiar e-mail">⧉</button>`:''}</div>
-      <div class="cred"><span class="lbl">Senha</span><span class="val" data-pw>${c.senha?'••••••••••':'—'}</span>${c.senha?`<button class="icon-btn" data-reveal title="Mostrar">👁</button><button class="icon-btn" data-copy="senha" title="Copiar senha">⧉</button>`:''}</div>
-      ${c.recup?`<div class="cred"><span class="lbl">2FA</span><span class="val">${esc(c.recup)}</span></div>`:''}
     </div>
     <div class="card-foot">
       ${c.link?`<a class="btn sm" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer">▶ Abrir canal</a>`:''}
       <button class="btn sm" data-yt>${c.ytId?'🔄 Sincronizar':'⛓ Conectar YouTube'}</button>
+      ${c.ytId?`<button class="btn sm ghost" data-ytoff title="Revoga o acesso do Cerebi ao canal e apaga os dados do YouTube deste card">⏏ Desconectar YouTube</button>`:''}
       <span class="spacer"></span>
       <button class="btn sm ghost" data-edit>✎ Editar</button>
     </div>
   </article>`;
+}
+function expTxt(c){
+  const falta = Math.ceil((c.sync + 30*864e5 - Date.now())/864e5);
+  return falta <= 7 ? ` · <span class="yt-exp">⚠ sincronize: os dados do YouTube são apagados em ${falta<=1?'1 dia':falta+' dias'}</span>` : '';
 }
 function monetNote(c){
   if(c.monet==='nao') return `<div class="monet">💤 Canal ainda sem monetização: receita e RPM aparecem quando ele entrar no Programa de Parcerias do YouTube.</div>`;
@@ -758,7 +809,7 @@ function monetNote(c){
 function splitBar(c){
   const f = c.fmt; if(!f) return '';
   const L=f.longos||{}, S=f.shorts||{}, lv=+L.v||0, sv=+S.v||0, tot=lv+sv; if(!tot) return '';
-  const pl = Math.round(lv/tot*100), rpm = x => (x.r!=null && x.v) ? ` · RPM $${(x.r/x.v*1000).toFixed(1)}` : '';
+  const pl = Math.round(lv/tot*100), rpm = x => (x.r!=null && x.v) ? ` · RPM* $${(x.r/x.v*1000).toFixed(1)}` : '';
   return `<div class="split" title="Views dos últimos 28 dias por formato">
     <div class="bar"><i style="width:${pl}%;background:#ff2a3d"></i><i style="width:${100-pl}%;background:#e8b36a"></i></div>
     <div class="row"><span><span class="sw" style="background:#ff2a3d"></span>Longos <b>${fmt(lv)}</b> (${pl}%)${rpm(L)}</span>
@@ -780,9 +831,8 @@ $('#groups').addEventListener('click', async e => {
   const art = e.target.closest('.card'); if(!art) return;
   const c = state.channels.find(x=>x.id===art.dataset.id); if(!c) return;
   const b = e.target.closest('button'); if(!b) return;
-  if(b.dataset.copy){ await copy(c[b.dataset.copy]); toast(b.dataset.copy==='senha'?'Senha copiada (limpe a área de transferência depois)':'E-mail copiado'); }
-  else if('reveal' in b.dataset){ const el=art.querySelector('[data-pw]'); const on = el.dataset.shown!=='1';
-    el.textContent = on? c.senha : '••••••••••'; el.dataset.shown = on?'1':'0'; if(on) setTimeout(()=>{ if(el.isConnected){el.textContent='••••••••••'; el.dataset.shown='0';} },8000); }
+  if(b.dataset.copy==='email'){ await copy(c.email); toast('E-mail copiado'); }
+  else if('ytoff' in b.dataset){ if(armed(b, 'Clique de novo: desconectar')) await ytDisconnect(c); }
   else if('edit' in b.dataset) openModal(c);
   else if('yt' in b.dataset){ b.disabled=true; b.textContent='⏳ Conectando…'; try{ await ytSync(c); }catch(err){ toast(err.message,8000,true); render(); } }
 });
@@ -803,7 +853,7 @@ F.lingua.innerHTML = LINGUAS.map(([k,l])=>`<option value="${k}">${l}</option>`).
 F.status.innerHTML = STATUS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 let editing = null;
 function openModal(c){
-  editing = c||null; F.reset(); F.senha.type='password';
+  editing = c||null; F.reset();
   $('#modalTitle').textContent = c? 'Editar canal' : 'Novo canal';
   $('#delBtn').style.display = c? '' : 'none';
   if(c){ for(const el of F.elements){ if(el.name && c[el.name]!==undefined) el.value = c[el.name]; } }
@@ -815,11 +865,6 @@ $('#addBtn').onclick = () => openModal();
 $('#cancelBtn').onclick = closeModal;
 $('#modal').addEventListener('mousedown', e=>{ if(e.target.id==='modal') closeModal(); });
 addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); $('#bkModal').classList.remove('open','restore-only'); $('#ytModal').classList.remove('open'); } });
-$('#showPw').onclick = () => F.senha.type = F.senha.type==='password'?'text':'password';
-$('#genPw').onclick = () => {
-  const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?-_';
-  const r=crypto.getRandomValues(new Uint32Array(20)); F.senha.value=[...r].map(n=>cs[n%cs.length]).join(''); F.senha.type='text';
-};
 $('#saveBtn').onclick = async () => {
   if(!F.reportValidity()) return;
   const data = Object.fromEntries(new FormData(F));
@@ -880,13 +925,13 @@ $('#bkRestore').onclick = () => {
   let j; try{ j = JSON.parse($('#bkIn').value.trim()); if(!(j.salt&&j.iv&&j.ct)) throw 0; }
   catch{ toast('Backup inválido'); return; }
   if(!armed($('#bkRestore'), 'Clique de novo: substituir cofre')) return;
-  store.set(VAULT_KEY, JSON.stringify(j)); closeBk(); closeModal(); welcomeSeen = true; showLock(); toast('Backup restaurado. Entre com a senha mestra dele.', 4000);
+  store.set(VAULT_KEY, JSON.stringify(j)); try{ localStorage.setItem(RESTORE_FLAG,'1'); }catch{} closeBk(); closeModal(); welcomeSeen = true; showLock(); toast('Backup restaurado. Entre com a senha mestra dele.', 4000);
 };
 $('#csvBtn').onclick = async () => {
   const cols=['nome','handle','link','nicho','lingua','status','inscritos','views','rpm','freq','proximo','perfil','notas'];
   const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
   const rows=[cols.join(','),...state.channels.map(c=>cols.map(k=>q(k==='lingua'?linguaLabel(c[k]):k==='status'?statusOf(c[k])[1]:c[k])).join(','))].join('\n');
-  await copy(rows); toast('CSV copiado (sem e-mails e senhas): cole no Google Sheets');
+  await copy(rows); toast('CSV copiado (sem e-mails): cole no Google Sheets');
 };
 
 let tt; function toast(m,ms=2600,err=false){ const t=$('#toast'); t.textContent=m; t.classList.toggle('err',!!err); t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),ms); }
@@ -1172,6 +1217,29 @@ function applyYt(c, d, novo){
   if(d.receita28 > 0) c.status = 'monetizado'; else if(c.status === 'ideia') c.status = 'ativo';
   if(novo && LINGUAS.some(l=>l[0]===d.lang)) c.lingua = d.lang;
 }
+/* dados do YouTube: desconectar e prazo de 30 dias */
+const YT_TTL_DIAS = 30, YT_TTL = YT_TTL_DIAS*864e5;
+function limparYt(c){
+  ['ytId','avatar','ultimoVideo','totalVideos','freqReal','sync','fmt','monet'].forEach(k=>delete c[k]);
+  c.inscritos = ''; c.views = ''; c.rpm = '';
+}
+async function ytDisconnect(c){
+  const auth = ytTokens[c.ytId]; let revogado = false;
+  if(auth?.token){ try{ await loadGis(); await new Promise(res=>google.accounts.oauth2.revoke(auth.token, ()=>res())); revogado = true; }catch{} }
+  delete ytTokens[c.ytId]; limparYt(c);
+  await persist(); buildFilterOptions(); render();
+  toast(revogado ? `YouTube desconectado de "${c.nome}": acesso revogado e dados do YouTube apagados.`
+    : `Dados do YouTube de "${c.nome}" apagados. Para revogar também o acesso na sua conta Google, abra myaccount.google.com/permissions e remova o Cerebi.`, 9000);
+}
+async function expirarYt(){
+  if(!state) return;
+  const velhos = state.channels.filter(c=>c.ytId && (!c.sync || Date.now()-c.sync > YT_TTL));
+  if(!velhos.length) return;
+  velhos.forEach(c=>{ delete ytTokens[c.ytId]; limparYt(c); });
+  await persist(); buildFilterOptions(); render();
+  toast(`Os dados do YouTube de ${velhos.length===1?'1 canal':velhos.length+' canais'} passaram de ${YT_TTL_DIAS} dias sem atualização e foram apagados. Use "⛓ Conectar YouTube" no card para trazer de novo.`, 9000);
+}
+setInterval(()=>{ if(KEY) expirarYt(); }, 36e5);
 async function ytSync(c){
   let auth = c.ytId && ytTokens[c.ytId];
   if(!auth || auth.exp < Date.now()) auth = await ytLogin();
@@ -1192,10 +1260,10 @@ $('#ytImportBtn').onclick = async () => {
     ytTokens[d.ytId] = auth;
     const dup = state.channels.find(x => x.ytId===d.ytId);
     if(dup){ applyYt(dup, d, false); await persist(); render(); toast(`"${d.nome}" já estava no Cerebi: números atualizados`, 4000); return; }
-    const c = { id:uid(), nome:'', handle:'', link:'', nicho:'', lingua:'pt', status:'ativo', inscritos:'', views:'', rpm:'', freq:'', proximo:'', criado:'', email:'', senha:'', recup:'', perfil:'', notas:'' };
+    const c = { id:uid(), nome:'', handle:'', link:'', nicho:'', lingua:'pt', status:'ativo', inscritos:'', views:'', rpm:'', freq:'', proximo:'', criado:'', email:'', perfil:'', notas:'' };
     applyYt(c, d, true); state.channels.push(c);
     await persist(); buildFilterOptions(); render();
-    openModal(c); toast('Canal importado! Complete nicho, e-mail e senha e salve.' + (d.monet==='nao' ? ' (Sem monetização ainda: receita e RPM ficam vazios.)' : ''), 6000);
+    openModal(c); toast('Canal importado! Complete o nicho e o e-mail de login e salve.' + (d.monet==='nao' ? ' (Sem monetização ainda: receita e RPM ficam vazios.)' : ''), 6000);
   }catch(err){ toast(err.message, 8000, true); }
   finally{ b.disabled = false; }
 };
